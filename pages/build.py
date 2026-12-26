@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Hämtar nyheterna och bygger sajten i dist/. Körs av GitHub Actions i det publika repot."""
+"""Hämtar nyheterna och bygger sajten i dist/. Körs av GitHub Actions."""
 import hashlib, json, os, shutil, subprocess, sys, urllib.error, urllib.request
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)

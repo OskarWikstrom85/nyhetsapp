@@ -1,7 +1,0 @@
-[
-{"id":"svt-nyheter","name":"SVT Nyheter","order":5,"on":true,"login":false,"paywall":"none","feeds":[{"url":"https://www.svt.se/rss.xml","topic":null}]},
-{"id":"svt-sport","name":"SVT Sport","order":6,"on":true,"login":false,"paywall":"none","feeds":[{"url":"https://www.svt.se/sport/rss.xml","topic":"sport"}]},
-{"id":"expressen","name":"Expressen","order":7,"on":true,"login":false,"paywall":"mixed","feeds":[{"url":"https://feeds.expressen.se/nyheter/","topic":null}]},
-{"id":"bbc","name":"BBC News","order":8,"on":true,"login":false,"paywall":"none","feeds":[{"url":"https://feeds.bbci.co.uk/news/rss.xml","topic":null}]},
-{"id":"guardian","name":"The Guardian","order":9,"on":true,"login":false,"paywall":"none","feeds":[{"url":"https://www.theguardian.com/world/rss","topic":null}]}
-]

@@ -39,7 +39,7 @@ jobs:
           BODY: ${{ github.event.issue.body }}
           NUMBER: ${{ github.event.issue.number }}
         run: |
-          if python3 add.py > /tmp/svar.txt; then
+          if python3 pages/add.py > /tmp/svar.txt; then
             if ! git diff --quiet; then
               git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qam "Uppdatera kanallistan"
               git push -q
@@ -47,11 +47,11 @@ jobs:
           fi
           gh issue close "$NUMBER" --comment "$(cat /tmp/svar.txt)"
       - name: Hämta nyheter och bygg
-        run: python3 build.py
+        run: python3 pages/export.py site && python3 site/build.py
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: dist
+          path: site/dist
       - id: deploy
         uses: actions/deploy-pages@v4
       - name: Håll schemat igång

@@ -1,8 +1,9 @@
 # Hemskärmsappen
-Samma app som i Claude, men fristående på GitHub Pages. Det här repot är privat och är källan. Ett separat publikt repo får bara det som `export.py` skriver ut, så README, historik och rutiner härifrån blir inte publika.
+Samma app som i Claude, men fristående på GitHub Pages: https://oskarwikstrom85.github.io/nyhetsapp/
 
-`python3 pages/export.py <mapp med det publika repot>`, granska, committa och pusha. `index.html`, `fetch.py` och `youtube.py` delas med Claude-appen. Exporten stoppar om ett ställe den ändrar i `index.html` har skrivits om.
+`.github/workflows/nyheter.yml` kör ungefär varje halvtimme och vid ändringar på main: `python3 pages/export.py site && python3 site/build.py`, sedan publiceras `site/dist`. `index.html`, `fetch.py` och `youtube.py` i roten delas med Claude-appen. Exporten stoppar om ett ställe den ändrar i `index.html` har skrivits om.
 
-- Hämtning: `workflow.yml`, varje halvtimme, utan Claude. Knappen Uppdatera läser in den senaste hämtningen.
+- Kanalerna för hemskärmsappen ligger i `pages/channels.json` och `pages/youtube.json`, inte i rotens `channels.json`.
+- Knappen Uppdatera läser in den senaste hämtningen, den startar ingen ny.
 - Egna val sparas på enheten (`public/bridge.js`) och synkas inte mellan iPhone och iPad.
-- Ny kanal: appen öppnar ett förifyllt ärende på GitHub, `add.py` lägger in den. Borttagning döljer kanalen på enheten.
+- Ny kanal: appen öppnar ett förifyllt ärende på GitHub, `add.py` lägger in den. Bara repots ägare kan göra det. Borttagning döljer kanalen på enheten.
