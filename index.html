@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="sv"><head><meta charset="utf-8">
+<title>Mina nyheter</title>
+<meta name="claude:search" content="Personlig nyhetsapp på svenska, en RSS-läsare för mobilen. Visar en kort topplista för dagen, ett flöde per ämne och kanal, en sida med ledare och krönikor, senaste YouTube-videorna från valda kanaler, sparade artiklar och en kanallista där man lägger till eller tar bort källor. En uppdateringsknapp hämtar nya artiklar direkt. Rosa sidhuvud som sportbilagan, vit yta och flikar längst ned.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-title" content="Nyheter">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1a1014);--ink:light-dark(#1d1015,#fbeef1);--dim:light-dark(#6d5a61,#bda5ad);--band:light-dark(#ffb8c6,#5a1f33);--line:light-dark(#efdfe3,#3a262d);--act:light-dark(#2430c4,#aab2ff);--on:light-dark(#fff,#14163d);--soft:light-dark(#fdeff2,#2a1a20)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip;padding-bottom:88px}
+header{background:var(--band);padding:20px 16px 18px}
+.in,main{max-width:720px;margin:auto}
+main{padding:0 16px}
+h1{font-size:40px;line-height:1.05;font-weight:800;letter-spacing:-.02em;margin:0}
+header p{margin:6px 0 0;font-size:15px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#upd{flex:none;background:var(--act);color:var(--on);font-weight:700;border-radius:24px;padding:0 22px;min-height:48px}#upd:disabled{opacity:.6;cursor:default}
+#ust{font-weight:700}
+h2{font-size:22px;line-height:1.2;margin:32px 0 6px}
+h3{font-size:19px;line-height:1.25;font-weight:700;margin:0;overflow-wrap:anywhere}
+a{color:inherit;text-decoration:none}
+p{margin:0}.dim{color:var(--dim);font-size:14px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;min-height:44px}
+:focus-visible{outline:3px solid var(--act);outline-offset:2px}
+.art{border-bottom:1px solid var(--line);padding:18px 0 8px}
+.art p.sum{margin-top:6px;color:var(--dim);font-size:15px}
+.art.read h3{color:var(--dim);font-weight:500}
+.meta{display:flex;flex-wrap:wrap;gap:0 10px;font-size:14px;margin-bottom:4px}
+.meta b{color:var(--act)}
+.acts{display:flex;gap:20px}
+.acts button{font-size:14px;color:var(--dim);padding:0}
+.acts button[aria-pressed=true]{color:var(--act);font-weight:700}
+#today .art:first-child h3{font-size:30px;line-height:1.1;font-weight:800}
+.end{padding:28px 0;text-align:center}
+.empty{padding:40px 0;color:var(--dim)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 0 4px}
+.chips button{flex:none;padding:0 16px;border-radius:22px;background:var(--soft)}
+.chips button[aria-pressed=true]{background:var(--act);color:var(--on);font-weight:700}
+.go{display:flex;flex-wrap:wrap;align-items:center;gap:0 18px;border-bottom:1px solid var(--line);padding:6px 0}.go a{color:var(--act);min-height:44px;display:flex;align-items:center;text-decoration:underline;text-underline-offset:3px}
+.row{display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding:12px 0}
+.row>div{flex:1}
+.sw{flex:none;width:52px;height:44px;min-height:44px;padding:0;position:relative}
+.sw::before{content:"";position:absolute;inset:7px 0;border-radius:15px;background:var(--dim);opacity:.45}
+.sw::after{content:"";position:absolute;left:3px;top:10px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}
+.sw[aria-checked=true]::before{background:var(--act);opacity:1}.sw[aria-checked=true]::after{left:25px}
+.lnk{color:var(--act);padding:0;font-size:14px;margin-right:18px}
+.big{background:var(--act);color:var(--on);font-weight:700;border-radius:12px;padding:0 20px;width:100%;min-height:50px;margin-top:14px}
+form{background:var(--soft);border-radius:16px;padding:16px;margin-top:12px}
+label{display:block;font-size:14px;margin-top:10px}label:first-child{margin-top:0}
+textarea{display:block;width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg);font:inherit;font-size:16px;color:inherit;margin-top:4px}input[type=file]{padding-top:10px!important}
+input:not([type=checkbox]),select{display:block;width:100%;min-height:46px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);font-size:16px;margin-top:4px}
+label.ck{display:flex;align-items:center;gap:10px;min-height:44px}label.ck input{width:22px;height:22px;accent-color:var(--act)}
+nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav div{max-width:720px;margin:auto;display:grid;grid-template-columns:repeat(6,1fr)}
+nav button{min-height:60px;font-size:13px;padding:0;color:var(--dim)}
+nav button[aria-current=page]{color:var(--act);font-weight:700;box-shadow:inset 0 3px var(--act)}
+#alt{position:fixed;left:16px;right:16px;bottom:78px;max-width:500px;margin:auto;background:var(--soft);border:1px solid var(--act);border-radius:16px;padding:16px;z-index:2}#alt a{display:flex;align-items:center;justify-content:center}#alt button{width:100%}
+#msg{position:fixed;left:16px;right:16px;bottom:78px;max-width:500px;margin:auto;background:var(--ink);color:var(--bg);border-radius:12px;padding:12px 16px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<header><div class="in"><div class="top"><h1 id="ttl">Idag</h1><button id="upd">Uppdatera</button></div><p id="sub">Hämtar dina nyheter…</p><p id="ust" role="status" hidden></p></div></header>
+<main>
+<section id="v-idag"><div id="today"></div></section>
+<section id="v-flode" hidden><div class="chips" id="f-topic" aria-label="Ämne"></div><div class="chips" id="f-chan" aria-label="Kanal"></div><div id="direct"></div><div id="flow"></div></section>
+<section id="v-kronikor" hidden><div class="chips" id="o-chan" aria-label="Kanal"></div><div id="opin"></div></section>
+<section id="v-youtube" hidden><div class="chips" id="y-kind" aria-label="Typ"></div><div id="vids"></div>
+<h2>Mina YouTube-kanaler</h2><div id="y-list"></div>
+<form id="addy"><label>Lägg till kanaler, en per rad<textarea id="y-text" rows="4" autocapitalize="off" autocomplete="off" placeholder="@kanalnamn eller länk till kanalen"></textarea></label>
+<label>Eller välj filen subscriptions.csv från Google Takeout<input type="file" id="y-file" accept=".csv,text/csv,text/plain"></label>
+<button class="big">Lägg till kanaler</button></form></section>
+<section id="v-sparat" hidden><div id="kept"></div></section>
+<section id="v-val" hidden>
+<h2>Kanaler</h2><div id="chans"></div>
+<h2>Lägg till kanal</h2><p class="dim">Tryck på ett förslag, eller skriv en egen adress.</p>
+<div class="chips" id="sugg"></div>
+<form id="addc"><label>Namn<input id="c-name" required maxlength="40" autocomplete="off"></label>
+<label>Webbadress eller RSS-adress<input id="c-url" required inputmode="url" autocapitalize="off" autocomplete="off" placeholder="https://"></label>
+<label>Ämne<select id="c-topic"></select></label>
+<label class="ck"><input type="checkbox" id="c-login">Jag har inloggning</label>
+<button class="big">Lägg till kanal</button></form>
+<h2>Ämnen</h2><div id="tops"></div>
+<form id="addt"><label>Nytt ämne<input id="t-name" required maxlength="30" autocomplete="off"></label>
+<label>Ord som hör till ämnet, med komma emellan<input id="t-words" autocomplete="off" placeholder="klimat, utsläpp, elpris"></label>
+<button class="big">Lägg till ämne</button></form>
+<div id="ff-box" hidden><h2>Länkar</h2><div class="row"><div><h3>Öppna i Firefox</h3><p class="dim">Gäller bara den här enheten. Avstängt används din standardwebbläsare.</p></div><button class="sw" id="ff" role="switch" aria-checked="true" aria-label="Öppna i Firefox"></button></div></div>
+<h2>Ord jag vill slippa</h2><div id="mutes"></div>
+<form id="addm"><label>Dölj artiklar med ordet<input id="m-word" required maxlength="40" autocomplete="off"></label><button class="big">Dölj ordet</button></form>
+</section>
+</main>
+<nav aria-label="Vyer"><div id="tabs"></div></nav>
+<div id="msg" role="status" hidden></div>
+<div id="alt" role="alert" hidden><p>Firefox gick inte att öppna härifrån. Länkar öppnas nu i din standardwebbläsare.</p><a id="alt-a" class="big" href="#" target="_blank" rel="noopener">Öppna artikeln</a><button id="alt-x">Stäng</button></div>
+<script>{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const VIEWS=[['idag','Idag'],['flode','Flöde'],['kronikor','Krönikor'],['youtube','YouTube'],['sparat','Sparat'],['val','Mina val']];
+const SUGG=[['SVT Nyheter','https://www.svt.se/rss.xml',''],['SVT Sport','https://www.svt.se/sport/rss.xml','sport'],['Expressen','https://feeds.expressen.se/nyheter/',''],['Aftonbladet Ledare','https://rss.aftonbladet.se/rss2/small/pages/sections/ledare/','politik'],['BBC News','https://feeds.bbci.co.uk/news/rss.xml',''],['The Guardian','https://www.theguardian.com/world/rss','']];
+// Kanaler som inte går att hämta får genvägar till sin egen sajt i stället.
+const DIRECT={'www.dn.se':[['Senaste','https://www.dn.se/'],['Politik','https://www.dn.se/om/svensk-politik/'],['Sport','https://www.dn.se/sport/']],'www.nytimes.com':[['Senaste','https://www.nytimes.com/athletic/'],['Fotboll','https://www.nytimes.com/athletic/football/']],'www.theguardian.com':[['Senaste','https://www.theguardian.com/world']]};
+const direct=()=>chans.filter(c=>c.on&&(!chan||c.id===chan)&&feeds[c.id]&&!feeds[c.id].items?.length).map(c=>{let l;try{l=DIRECT[new URL(c.feeds[0].url).hostname]}catch{}return l?`<div class="go"><b>${esc(c.name)}</b>${l.map(x=>`<a href="${x[1]}" target="_blank" rel="noopener">${x[0]}</a>`).join('')}</div>`:''}).join('');
+const DEF={topics:[{id:'sport',name:'Sport',on:true,words:'sport, fotboll, hockey, allsvenskan, nhl, nba'},{id:'politik',name:'Politik',on:true,words:'politik, riksdag, regering, statsminister, minister, partiledare, socialdemokraterna, moderaterna, sverigedemokraterna, val'},{id:'ai',name:'AI',on:true,words:'ai, artificiell intelligens, openai, anthropic, chatgpt, gemini, språkmodell'}],mute:[]};
+let yt=null,ytAll=false,ytDel=null,fresh=false;
+let db=null,view='idag',chans=[],feeds={},kept={},locks={},cfg=DEF,cfgSeen=false,topic='',chan='',shown=40,ready={};
+let seen={};try{seen=JSON.parse(localStorage.getItem('last')||'{}')}catch{}
+const say=t=>{const m=$('msg');m.textContent=t;m.hidden=false;clearTimeout(say.t);say.t=setTimeout(()=>m.hidden=true,3500)};
+const save=async(f,ok)=>{if(!db)return say('Appen har ingen kontakt med databasen just nu.');try{await f();if(ok)say(ok)}catch(e){console.error(e);say('Det gick inte att spara. Försök igen.')}};
+const https=u=>/^https:\/\//.test(u||'')?u:'#';
+const ago=t=>{const m=Math.max(0,(Date.now()-new Date(t))/6e4);return m<60?Math.max(1,Math.round(m))+' min':m<1440?Math.round(m/60)+' tim':new Date(t).toLocaleDateString('sv-SE',{day:'numeric',month:'short'})};
+const rx=w=>{const list=String(w||'').split(',').map(s=>s.trim()).filter(Boolean).map(s=>{const q=s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');return s.length<4?q+'(?![\\p{L}\\p{N}])':q});return list.length?new RegExp('(?<![\\p{L}\\p{N}])(?:'+list.join('|')+')','iu'):null};
+const norm=s=>s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+
+function articles(){
+  const tops=cfg.topics.map(t=>({...t,r:rx(t.words)})),mute=rx((cfg.mute||[]).join(',')),out=[],dup=new Set();
+  for(const c of chans){if(!c.on)continue;
+    for(const a of feeds[c.id]?.items||[]){
+      if(!c.login&&(a.locked===true||locks[a.id]))continue;
+      const text=a.title+' '+(a.summary||'');if(mute&&mute.test(text))continue;
+      const k=norm(a.title);if(dup.has(a.id)||dup.has(k))continue;dup.add(a.id);dup.add(k);
+      let path='';try{path=new URL(a.url).pathname.replace(/[\/-]/g,' ')}catch{}
+      const ts=tops.filter(t=>a.topic?t.id===a.topic:t.r&&t.r.test(text+' '+path));
+      out.push({...a,c,ts})}}
+  return out.sort((x,y)=>y.at<x.at?-1:1)}
+
+function top10(all){
+  const on=new Set(cfg.topics.filter(t=>t.on).map(t=>t.id));
+  const pool=all.filter(a=>!a.op&&a.ts.some(t=>on.has(t.id))).map(a=>{const h=(Date.now()-new Date(a.at))/36e5;return{a,h,s:10-h/6-(a.pos||0)/6}}).filter(x=>x.h<60).sort((x,y)=>y.s-x.s);
+  const out=[],nc={},nt={};
+  // Varannan plats går till det ämne och den kanal som hittills synts minst.
+  while(out.length<10&&pool.length){let b=0,bs=-1e9;pool.forEach((x,i)=>{const t=x.a.ts[0].id,s=x.s-(nc[x.a.c.id]||0)*3-(nt[t]||0)*3;if(s>bs){bs=s;b=i}});
+    const x=pool.splice(b,1)[0].a;out.push(x);nc[x.c.id]=(nc[x.c.id]||0)+1;nt[x.ts[0].id]=(nt[x.ts[0].id]||0)+1}
+  return out}
+
+const card=a=>{const key=a.c?.login&&a.locked===true,s=!!kept[a.id];return`<article class="art${seen[a.id]?' read':''}"><div class="meta"><b>${esc(a.c?.name||a.source)}</b><span class="dim">${esc(ago(a.at))}</span>${a.op?`<span class="dim">${/\/ledare\//.test(a.url)?'Ledarsidan':'Krönika'}</span>`:''}${a.ts?.[0]?`<span class="dim">${esc(a.ts[0].name)}</span>`:''}${key?'<span class="dim">Kräver inloggning</span>':''}</div><a href="${esc(https(a.url))}" target="_blank" rel="noopener" data-read="${esc(a.id)}"><h3>${esc(a.title)}</h3>${a.summary?`<p class="sum">${esc(a.summary)}</p>`:''}</a><div class="acts"><button data-keep="${esc(a.id)}" aria-pressed="${s}">${s?'Sparad':'Spara'}</button>${a.c&&!a.c.login?`<button data-lock="${esc(a.id)}">Artikeln är låst</button>`:''}</div></article>`};
+const chip=(v,n,cur,k)=>`<button data-${k}="${esc(v)}" aria-pressed="${v===cur}">${esc(n)}</button>`;
+let list=[];
+function status(c){const f=feeds[c.id];if(!f)return'Hämtas vid nästa uppdatering';const e=f.errors||[];
+  if(e.some(x=>x.kind==='blocked')&&!f.items?.length)return'Väntar: sajten är inte tillåten i projektet än';
+  if(e.length&&!f.items?.length)return'Hittade inget nyhetsflöde på adressen';
+  return`${f.items.length} artiklar, hämtat för ${ago(f.checkedAt)} sedan`.replace(/för (\d+ \w+\.?) sedan/,(m,d)=>/min|tim/.test(d)?m:d)}
+const sw=(k,id,on,l)=>`<button class="sw" role="switch" aria-checked="${!!on}" aria-label="${esc(l)}" data-${k}="${esc(id)}"></button>`;
+
+function draw(){
+  list=articles();
+  $('ttl').textContent=view==='kronikor'?'Krönikor och ledare':VIEWS.find(v=>v[0]===view)[1];
+  $('tabs').innerHTML=VIEWS.map(([v,n])=>`<button data-view="${v}"${v===view?' aria-current="page"':''}>${n}</button>`).join('');
+  $('upd').hidden=view==='sparat';
+  for(const[v]of VIEWS)$('v-'+v).hidden=v!==view;
+  const last=chans.map(c=>feeds[c.id]?.okAt).filter(Boolean).sort().pop(),loaded=ready.channels&&ready.feeds;
+  const day=new Date().toLocaleDateString('sv-SE',{weekday:'long',day:'numeric',month:'long'});
+  $('sub').textContent=!loaded?(draw.off||'Hämtar dina nyheter…'):view==='val'?'Kanaler, ämnen och ord du vill slippa':view==='sparat'?'Artiklar du vill läsa senare':day[0].toUpperCase()+day.slice(1)+(last?', uppdaterad kl. '+new Date(last).toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit'}):'');
+  const none=t=>`<p class="empty">${t}</p>`;
+  if(view==='idag'){const t=top10(list);$('today').innerHTML=t.length?t.map(card).join('')+'<p class="end">Det var allt för idag. Mer finns i Flöde.</p>':loaded?none('Inga nyheter i dina ämnen just nu. Titta i Flöde eller ändra under Mina val.'):''}
+  if(view==='flode'){
+    $('f-topic').innerHTML=chip('','Alla ämnen',topic,'topic')+cfg.topics.filter(t=>t.on).map(t=>chip(t.id,t.name,topic,'topic')).join('');
+    $('f-chan').innerHTML=chip('','Alla kanaler',chan,'chan')+chans.filter(c=>c.on).map(c=>chip(c.id,c.name,chan,'chan')).join('');
+    const f=list.filter(a=>(!topic||a.ts.some(t=>t.id===topic))&&(!chan||a.c.id===chan));
+    $('direct').innerHTML=direct();
+    $('flow').innerHTML=(f.slice(0,shown).map(card).join('')||(loaded?none($('direct').innerHTML&&chan?'Artiklarna går inte att visa här än. Öppna kanalen direkt med länkarna ovan.':'Inget här just nu.'):''))+(f.length>shown?'<button class="big" data-more>Visa fler</button>':'')}
+  if(view==='youtube')drawYt();
+  if(view==='kronikor'){
+    const all=list.filter(a=>a.op),have=chans.filter(c=>all.some(a=>a.c.id===c.id)),cur=have.some(c=>c.id===chan)?chan:'';
+    $('o-chan').innerHTML=chip('','Alla kanaler',cur,'chan')+have.map(c=>chip(c.id,c.name,cur,'chan')).join('');
+    const on=new Set(cfg.topics.filter(t=>t.on).map(t=>t.id)),f=all.filter(a=>!cur||a.c.id===cur),mine=f.filter(a=>a.ts.some(t=>on.has(t.id))),rest=f.filter(a=>!mine.includes(a));
+    const g=(h,l)=>l.length?`<h2>${h}</h2>`+l.map(card).join(''):'';
+    $('opin').innerHTML=g('I dina ämnen',mine)+g('Övriga',rest)||(loaded?none('Inga ledare eller krönikor från dina kanaler just nu.'):'')}
+  if(view==='sparat'){const k=Object.values(kept).sort((a,b)=>b.savedAt<a.savedAt?-1:1);$('kept').innerHTML=k.map(a=>card({...a,c:chans.find(c=>c.id===a.channel)})).join('')||none('Tryck på Spara under en artikel så hamnar den här.')}
+  if(view==='val'){
+    $('chans').innerHTML=chans.map(c=>`<div class="row"><div><h3>${esc(c.name)}</h3><p class="dim">${esc(status(c))}</p><button class="lnk" data-login="${esc(c.id)}">${c.login?'Inloggning: ja':'Inloggning: nej'}</button><button class="lnk" data-del="${esc(c.id)}">${draw.del===c.id?'Tryck igen för att ta bort':'Ta bort'}</button></div>${sw('on',c.id,c.on,'Visa '+c.name)}</div>`).join('')||none('Inga kanaler än.');
+    $('sugg').innerHTML=SUGG.filter(s=>!chans.some(c=>c.feeds?.some(f=>f.url===s[1]))).map(s=>`<button data-sugg="${esc(s[0])}">${esc(s[0])}</button>`).join('');
+    $('tops').innerHTML=cfg.topics.map(t=>`<div class="row"><div><h3>${esc(t.name)}</h3><p class="dim">${esc(t.words)}</p><button class="lnk" data-tdel="${esc(t.id)}">Ta bort</button></div>${sw('ton',t.id,t.on,'Visa '+t.name)}</div>`).join('');
+    $('mutes').innerHTML=(cfg.mute||[]).map(m=>`<div class="row"><div>${esc(m)}</div><button class="lnk" data-mdel="${esc(m)}">Ta bort</button></div>`).join('');
+    const cur=$('c-topic').value,o='<option value="">Blandat</option>'+cfg.topics.map(t=>`<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('');
+    if($('c-topic').dataset.o!==o){$('c-topic').innerHTML=o;$('c-topic').dataset.o=o;$('c-topic').value=cur}}
+}
+// YouTube: listan ligger i channels/youtube, videorna i feeds/youtube.
+const videos=()=>{const m=rx((cfg.mute||[]).join(',')),keys=new Set((yt?.list||[]).map(c=>c.id));return(feeds.youtube?.items||[]).filter(v=>keys.has(v.key)&&!(m&&m.test(v.title))).map(v=>({...v,c:{id:'youtube',name:v.channel,login:true}}))};
+const setYt=(l,ok)=>{if(!fresh)return say('Vänta tills dina val har hämtats.');return save(()=>db.doc('channels/youtube').set({type:'youtube',on:true,list:l}),ok)};
+function parseYt(text){const out=[],bad=[];for(let r of text.split(/\r?\n/)){r=r.trim();if(!r)continue;
+  let m=r.match(/^"?(UC[\w-]{22})"?,[^,]*,(.*)$/);if(m){out.push({id:m[1],name:m[2].replace(/^"|"$/g,'').replace(/""/g,'"')});continue}
+  m=r.match(/(?:^|\/channel\/)(UC[\w-]{22})(?![\w-])/);if(m){out.push({id:m[1]});continue}
+  let q=r;try{q=decodeURIComponent(r)}catch{}
+  m=q.match(/^(?:https?:\/\/)?(?:www\.|m\.)?youtube\.com\/(@[^\/?#\s]+|c\/[^\/?#\s]+|user\/[^\/?#\s]+)/i)||q.match(/^(@[^\s\/]+)$/);
+  if(m){out.push({id:encodeURI(m[1]).replace('%40','@')});continue}
+  if(!/^(channel|kanal)/i.test(r))bad.push(r)}return{out,bad}}
+function drawYt(){
+  const l=yt?.list||[],f=feeds.youtube,v=videos().filter(x=>!ytAll||!x.short),e=f?.errors||[];
+  $('y-kind').innerHTML=l.length?`<button data-short="0" aria-pressed="${!ytAll}">Alla videor</button><button data-short="1" aria-pressed="${ytAll}">Utan Shorts</button>`:'';
+  $('vids').innerHTML=v.slice(0,shown).map(card).join('')+(v.length>shown?'<button class="big" data-more>Visa fler</button>':'')||`<p class="empty">${!l.length?'Lägg till dina prenumerationer här nedanför, så visas de senaste videorna här.':e.some(x=>x.kind==='blocked')?'YouTube är inte tillåtet i projektet än, så videorna kan inte hämtas.':f?'Inga videor den senaste månaden.':'Videorna hämtas vid nästa uppdatering. Tryck på Uppdatera för att hämta dem nu.'}</p>`;
+  $('y-list').innerHTML=[...l].map(c=>({...c,n:c.name||f?.known?.[c.id]?.name||c.id})).sort((a,b)=>a.n.localeCompare(b.n,'sv')).map(c=>`<div class="row"><div><b>${esc(c.n)}</b>${e.some(x=>x.key===c.id)?'<p class="dim">Hittade inte kanalen</p>':''}</div><button class="lnk" data-ydel="${esc(c.id)}">${ytDel===c.id?'Tryck igen':'Ta bort'}</button></div>`).join('')||'<p class="dim">Inga kanaler än.</p>'}
+const setCfg=(n,ok)=>{if(!cfgSeen)return say('Vänta tills dina val har hämtats.');save(()=>db.doc('settings/main').set(n),ok)};
+const newId=n=>norm(n).normalize('NFD').replace(/[^a-z0-9]+/g,'-').slice(0,24)+'-'+Math.random().toString(36).slice(2,6);
+// Firefox på iPhone och iPad har en egen länktyp. Händer inget efter trycket visas den vanliga länken och valet slås av.
+const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+let ff=IOS;try{if(localStorage.getItem('ff')==='0')ff=false}catch{}
+const setFf=v=>{ff=v;try{localStorage.setItem('ff',v?'1':'0')}catch{}drawFf()};
+const drawFf=()=>{$('ff-box').hidden=!IOS;$('ff').setAttribute('aria-checked',ff)};
+function viaFirefox(el){
+  const url=el.href;if(!ff||!/^https:/.test(url))return;
+  el.href='firefox://open-url?url='+encodeURIComponent(url);setTimeout(()=>el.href=url);
+  let left=false;const gone=()=>left=true;
+  addEventListener('blur',gone);addEventListener('pagehide',gone);document.addEventListener('visibilitychange',gone);
+  setTimeout(()=>{removeEventListener('blur',gone);removeEventListener('pagehide',gone);document.removeEventListener('visibilitychange',gone);
+    if(left)return;setFf(false);$('alt-a').href=url;$('alt').hidden=false},2500)}
+document.addEventListener('click',e=>{
+  const el=e.target.closest('button,a');if(!el)return;const d=el.dataset;
+  if(el.id==='ff')return setFf(!ff);
+  if(el.id==='alt-a'||el.id==='alt-x'){setTimeout(()=>$('alt').hidden=true);return}
+  if(el.tagName==='A')viaFirefox(el);
+  if(d.read){seen[d.read]=Date.now();const k=Object.entries(seen).sort((a,b)=>b[1]-a[1]).slice(0,500);try{localStorage.setItem('last',JSON.stringify(Object.fromEntries(k)))}catch{}el.closest('.art').classList.add('read');return}
+  if(d.view){view=d.view;shown=40;draw();scrollTo(0,0);return}
+  if('topic'in d){topic=d.topic;shown=40;return draw()}
+  if('chan'in d){chan=d.chan;shown=40;return draw()}
+  if('more'in d){shown+=40;return draw()}
+  if(d.keep){const id=d.keep;if(kept[id])return save(()=>db.doc('saved/'+id).delete());const a=list.find(x=>x.id===id)||videos().find(x=>x.id===id);if(a)save(()=>db.doc('saved/'+id).set({id,title:a.title,url:a.url,summary:a.summary||'',at:a.at,locked:a.locked??null,channel:a.c.id,source:a.c.name,savedAt:new Date().toISOString()}),'Sparad');return}
+  if(d.short){ytAll=d.short==='1';shown=40;return draw()}
+  if(d.ydel){if(ytDel!==d.ydel){ytDel=d.ydel;return draw()}ytDel=null;return setYt(yt.list.filter(c=>c.id!==d.ydel),'Kanalen är borttagen')}
+  if(d.lock)return save(()=>db.doc('locked/'+d.lock).set({at:new Date().toISOString()}),'Tack, artikeln är dold');
+  const c=chans.find(x=>x.id===(d.on||d.login||d.del));
+  if(d.on)return save(()=>db.doc('channels/'+c.id).update({on:!c.on}));
+  if(d.login)return save(()=>db.doc('channels/'+c.id).update({login:!c.login}),c.login?'Låsta artiklar döljs':'Låsta artiklar visas');
+  if(d.del){if(draw.del!==c.id){draw.del=c.id;setTimeout(()=>{draw.del=null;draw()},4000);return draw()}draw.del=null;return save(()=>db.doc('channels/'+c.id).delete(),c.name+' är borttagen')}
+  if(d.sugg){const s=SUGG.find(x=>x[0]===d.sugg);return addChan(s[0],s[1],s[2],false)}
+  if(d.ton)return setCfg({...cfg,topics:cfg.topics.map(t=>t.id===d.ton?{...t,on:!t.on}:t)});
+  if(d.tdel)return setCfg({...cfg,topics:cfg.topics.filter(t=>t.id!==d.tdel)});
+  if(d.mdel)return setCfg({...cfg,mute:cfg.mute.filter(m=>m!==d.mdel)});
+});
+const addChan=(name,url,t,login)=>save(()=>db.doc('channels/'+newId(name)).set({name,on:true,login,paywall:'mixed',order:Date.now(),feeds:[{url,topic:t||null}]}),name+' är tillagd. Nyheterna kommer vid nästa uppdatering.');
+$('addc').addEventListener('submit',async e=>{e.preventDefault();let u=$('c-url').value.trim().replace(/^http:\/\//i,'https://');if(!/^https:\/\//i.test(u))u='https://'+u;
+  try{if(!new URL(u).hostname.includes('.'))throw 0}catch{return say('Adressen ser inte rätt ut.')}
+  if(!db)return save();await addChan($('c-name').value.trim(),u,$('c-topic').value,$('c-login').checked);e.target.reset()});
+$('addy').addEventListener('submit',async e=>{e.preventDefault();const fl=$('y-file').files[0],{out,bad}=parseYt($('y-text').value+'\n'+(fl?await fl.text():''));
+  if(!out.length)return say(bad.length?'Skriv @kanalnamn eller klistra in en länk till kanalen.':'Skriv en kanal eller välj en fil först.');
+  const l=new Map((yt?.list||[]).map(c=>[c.id,c])),n=l.size;for(const c of out)if(!l.has(c.id))l.set(c.id,c);
+  if(!db||!fresh)return say('Vänta tills dina val har hämtats.');
+  await setYt([...l.values()],(l.size-n)+' kanaler tillagda.'+(bad.length?' '+bad.length+' rader gick inte att tolka.':' Tryck på Uppdatera för att hämta videorna.'));$('y-text').value='';$('y-file').value=''});
+$('addt').addEventListener('submit',e=>{e.preventDefault();const n=$('t-name').value.trim();setCfg({...cfg,topics:[...cfg.topics,{id:newId(n),name:n,on:true,words:$('t-words').value.trim()||n}]},n+' är tillagt');if(cfgSeen&&db)e.target.reset()});
+$('addm').addEventListener('submit',e=>{e.preventDefault();const w=$('m-word').value.trim();setCfg({...cfg,mute:[...new Set([...(cfg.mute||[]),w])]},'Artiklar med ordet döljs');if(cfgSeen&&db)e.target.reset()});
+// Uppdatera: startar den schemalagda hämtningen direkt. Svaret kommer som ny data i feeds.
+const TASK='trig_011Veya2TwQLkvJQVZJfZqQr';
+let mcp=null,com=null,run=null;
+const mark=()=>Object.values(feeds).map(f=>f.checkedAt||'').sort().pop()||'';
+const ids=()=>new Set([...articles(),...videos()].map(a=>a.id));
+const tell=t=>{$('ust').textContent=t;$('ust').hidden=!t};
+const stop=t=>{clearTimeout(run?.timer);run=null;$('upd').disabled=false;$('upd').textContent='Uppdatera';tell('');if(t)say(t)};
+const arrived=()=>{if(!run||mark()<=run.mark)return;const n=[...ids()].filter(i=>!run.ids.has(i)).length;stop(n===1?'1 nyhet eller video är ny':n?n+' nya artiklar och videor':'Klart. Inget nytt just nu.')};
+async function start(){
+  let why;
+  if(mcp)try{await mcp.callTool('Claude Code Remote','fire_trigger',{trigger_id:TASK});return}catch(e){why=e;console.error(e);
+    if(!['server_not_connected','server_not_found','not_in_manifest','server_unavailable','bad_request','capability_removed','tool_error','blocked_by_policy','not_granted','capability_disabled'].includes(e?.code))throw e}
+  if(com&&await com.canSendToClaude()==='available'){
+    let t=null;try{t=localStorage.getItem('thr')}catch{}
+    const text='Uppdatera nyheterna nu.';
+    if(t)try{await com.sendToClaude({threadId:t,text});return}catch(e){if(!['not_found','reply_limit'].includes(e?.code))throw e}
+    const x=await com.sendToClaude({anchor:await com.anchorFor($('upd')),text});try{localStorage.setItem('thr',x.threadId)}catch{}
+    return}
+  throw why||{code:'unavailable'}}
+$('upd').addEventListener('click',async()=>{
+  if(run)return;if(!ready.feeds)return say('Vänta tills nyheterna har laddats.');
+  run={mark:mark(),ids:ids()};$('upd').disabled=true;$('upd').textContent='Hämtar…';tell('Startar hämtningen…');
+  try{await start();if(!run)return;tell('Hämtar nya artiklar. Det tar oftast någon minut.');
+    run.timer=setTimeout(()=>stop('Hämtningen dröjer. Nya artiklar dyker upp här när den är klar.'),3e5)}
+  catch(e){console.error(e);stop(['consent_required','approval_required'].includes(e?.code)?'Du behöver tillåta appen att starta hämtningen. Tryck på Uppdatera igen.':e?.code==='rate_limited'?'För många försök. Vänta en stund.':'Hämtningen gick inte att starta. Nyheterna uppdateras ändå varannan timme.')}});
+draw();drawFf();
+const slow=setTimeout(()=>{if(!ready.channels){draw.off='Får ingen kontakt med nyheterna. Stäng och öppna appen igen.';draw()}},10000);
+(async()=>{
+  window.claude?.use?.('mcp').then(m=>mcp=m,()=>{});window.claude?.use?.('comments').then(c=>com=c,()=>{});
+  db=window.claude?.use?await claude.use('db'):null;
+  if(!db){draw.off='Öppna appen inloggad på Claude för att se dina nyheter.';return draw()}
+  const err=e=>{console.error(e);draw.off='Nyheterna gick inte att hämta. Stäng och öppna appen igen.';draw()};
+  const sub=(n,f)=>db.collection(n).onSnapshot(s=>{if(n==='channels'&&!s.metadata?.fromCache)fresh=true;f(s.docs.map(d=>({...d.data(),id:d.id})));ready[n]=true;if(n==='channels')clearTimeout(slow);draw()},err);
+  sub('channels',x=>{yt=x.find(c=>c.type==='youtube')||null;chans=x.filter(c=>c.type!=='youtube').sort((a,b)=>(a.order||0)-(b.order||0))});
+  sub('feeds',x=>{feeds=Object.fromEntries(x.map(f=>[f.id,f]));arrived()});
+  sub('saved',x=>kept=Object.fromEntries(x.map(f=>[f.id,f])));
+  sub('locked',x=>locks=Object.fromEntries(x.map(f=>[f.id,1])));
+  db.doc('settings/main').onSnapshot(s=>{if(s.exists)cfg=s.data();if(!s.metadata?.fromCache)cfgSeen=true;draw()},err);
+})();
+}</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body></html>
