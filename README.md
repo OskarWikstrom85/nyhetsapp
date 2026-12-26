@@ -29,3 +29,6 @@ fetch.py sätter `op: true` på ledare och krönikor: från kanalens egna åsikt
 
 ## YouTube
 Kanallistan ligger i `channels/youtube` (`type: "youtube"`, `list: [{id, name}]`, id är UC-id eller @handle), videorna i `feeds/youtube`. update.py hämtar dem automatiskt via youtube.py när listan inte är tom. Får Claude en lista i chatten: lägg till den i `channels/youtube` och uppdatera.
+
+## Efter varje kodändring
+Oskar vill (2026-12-26) att repot OskarWikstrom85/nyhetsapp uppdateras med en PR varje gång appens kod ändras. Spara koden här och skicka ett kort meddelande till tråden "Synka nyhetsappen till GitHub" (cmsg_01S2BDX8KuPPuG69Zctf9kmRH9kmbgHfQhNK7L8UvrcQGZ). Nyhetshämtningar räknas inte.
