@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
-"""python3 pages/export.py <mapp>: skriver innehållet till det publika repot.
-Bara det som får vara publikt följer med. Finns kanallistorna redan i mappen behålls de."""
-import json, os, re, shutil, sys
+"""python3 pages/export.py <mapp>: gör hemskärmsappen av index.html. Kör sedan <mapp>/build.py."""
+import os, re, shutil, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE); OUT = sys.argv[1]
 html = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
 def swap(pat, new):
@@ -25,16 +24,8 @@ swap(re.escape("Tryck på Uppdatera för att hämta dem nu."), "Det sker ungefä
 swap(re.escape("' Tryck på Uppdatera för att hämta videorna.'"), "''")
 swap(re.escape("Appen har ingen kontakt med databasen just nu."), "Vänta tills nyheterna har laddats.")
 
-os.makedirs(os.path.join(OUT, ".github/workflows"), exist_ok=True)
-open(os.path.join(OUT, "index.html"), "w", encoding="utf-8").write(html)
+os.makedirs(OUT, exist_ok=True)
+with open(os.path.join(OUT, "index.html"), "w", encoding="utf-8") as f: f.write(html)
 for f in ("fetch.py", "youtube.py", "settings.json"): shutil.copy(os.path.join(ROOT, f), OUT)
-for f in ("build.py", "add.py"): shutil.copy(os.path.join(HERE, f), OUT)
-shutil.copy(os.path.join(HERE, "PUBLIC_README.md"), os.path.join(OUT, "README.md"))
-shutil.copy(os.path.join(HERE, "workflow.yml"), os.path.join(OUT, ".github/workflows/nyheter.yml"))
+for f in ("build.py", "channels.json", "youtube.json"): shutil.copy(os.path.join(HERE, f), OUT)
 shutil.copytree(os.path.join(HERE, "public"), os.path.join(OUT, "public"), dirs_exist_ok=True)
-open(os.path.join(OUT, ".gitignore"), "w").write("dist/\nwork/\n__pycache__/\n")
-for name, rows in (("channels.json", [json.loads(l.rstrip(",")) for f in (os.path.join(ROOT, "channels.json"), os.path.join(HERE, "seed.json")) for l in open(f, encoding="utf-8").read().split("\n") if l.startswith("{")]), ("youtube.json", [])):
-    p = os.path.join(OUT, name)
-    if not os.path.exists(p):
-        for r in rows: r["login"] = False
-        open(p, "w", encoding="utf-8").write("[\n" + ",\n".join(json.dumps(r, ensure_ascii=False) for r in rows) + "\n]\n")
