@@ -1,0 +1,6 @@
+[
+{"id":"dn","name":"DN","order":1,"on":true,"login":false,"paywall":"mixed","feeds":[{"url":"https://www.dn.se/rss/om/svensk-politik/","topic":"politik"},{"url":"https://www.dn.se/rss/sport/","topic":"sport"},{"url":"https://www.dn.se/rss/","topic":null}]},
+{"id":"sportbladet","name":"Sportbladet","order":2,"on":true,"login":false,"paywall":"mixed","feeds":[{"url":"https://rss.aftonbladet.se/rss2/small/pages/sections/sportbladet/","topic":"sport"},{"url":"https://rss.aftonbladet.se/rss2/small/pages/sections/sportbladet/fotboll","topic":"sport"},{"url":"https://rss.aftonbladet.se/rss2/small/pages/sections/sportbladet/hockey","topic":"sport"}]},
+{"id":"tldr","name":"TLDR AI","order":3,"on":true,"login":false,"paywall":"none","feeds":[{"url":"https://tldr.tech/api/rss/ai","topic":"ai"}]},
+{"id":"athletic","name":"The Athletic","order":4,"on":true,"login":false,"paywall":"all","feeds":[{"url":"https://www.nytimes.com/athletic/rss/news/","topic":"sport"}]}
+]
