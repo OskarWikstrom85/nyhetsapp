@@ -1,0 +1,61 @@
+name: Nyheter
+on:
+  schedule:
+    - cron: "7,37 * * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+  issues:
+    types: [opened]
+permissions: {}
+concurrency:
+  group: nyheter
+  cancel-in-progress: false
+jobs:
+  nyheter:
+    # Bara ägaren får ändra kanallistan via ärenden.
+    if: github.event_name != 'issues' || github.event.issue.user.login == github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      issues: write
+      pages: write
+      id-token: write
+      actions: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Lägg till kanal från ärendet
+        if: github.event_name == 'issues'
+        env:
+          BODY: ${{ github.event.issue.body }}
+          NUMBER: ${{ github.event.issue.number }}
+        run: |
+          if python3 add.py > /tmp/svar.txt; then
+            if ! git diff --quiet; then
+              git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qam "Uppdatera kanallistan"
+              git push -q
+            fi
+          fi
+          gh issue close "$NUMBER" --comment "$(cat /tmp/svar.txt)"
+      - name: Hämta nyheter och bygg
+        run: python3 build.py
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+      - id: deploy
+        uses: actions/deploy-pages@v4
+      - name: Håll schemat igång
+        # GitHub stänger av scheman i publika repon efter 60 dagar utan aktivitet.
+        if: github.event_name == 'schedule'
+        continue-on-error: true
+        run: gh api -X PUT "repos/$GH_REPO/actions/workflows/nyheter.yml/enable"
