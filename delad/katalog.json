@@ -1,0 +1,19 @@
+[
+{"id": "svt-nyheter", "name": "SVT Nyheter", "order": 1, "on": true, "login": false, "paywall": "none", "feeds": [{"url": "https://www.svt.se/rss.xml", "topic": null}]},
+{"id": "svt-sport", "name": "SVT Sport", "order": 2, "on": true, "login": false, "paywall": "none", "feeds": [{"url": "https://www.svt.se/sport/rss.xml", "topic": "sport"}]},
+{"id": "dn", "name": "DN", "order": 3, "on": true, "login": false, "paywall": "mixed", "feeds": [{"url": "https://www.dn.se/rss/om/svensk-politik/", "topic": "politik"}, {"url": "https://www.dn.se/rss/sport/", "topic": "sport"}, {"url": "https://www.dn.se/rss/", "topic": null}]},
+{"id": "dn-ekonomi", "name": "DN Ekonomi", "order": 4, "on": true, "login": false, "paywall": "mixed", "feeds": [{"url": "https://www.dn.se/rss/ekonomi/", "topic": "ekonomi"}]},
+{"id": "dn-kultur", "name": "DN Kultur", "order": 5, "on": true, "login": false, "paywall": "mixed", "feeds": [{"url": "https://www.dn.se/rss/kultur/", "topic": "kultur"}]},
+{"id": "aftonbladet", "name": "Aftonbladet", "order": 6, "on": true, "login": false, "paywall": "mixed", "feeds": [{"url": "https://rss.aftonbladet.se/rss2/small/pages/sections/senastenytt/", "topic": null}]},
+{"id": "sportbladet", "name": "Sportbladet", "order": 7, "on": true, "login": false, "paywall": "mixed", "feeds": [{"url": "https://rss.aftonbladet.se/rss2/small/pages/sections/sportbladet/", "topic": "sport"}, {"url": "https://rss.aftonbladet.se/rss2/small/pages/sections/sportbladet/fotboll", "topic": "sport"}, {"url": "https://rss.aftonbladet.se/rss2/small/pages/sections/sportbladet/hockey", "topic": "sport"}]},
+{"id": "expressen", "name": "Expressen", "order": 8, "on": true, "login": false, "paywall": "mixed", "feeds": [{"url": "https://feeds.expressen.se/nyheter/", "topic": null}]},
+{"id": "expressen-sport", "name": "Expressen Sport", "order": 9, "on": true, "login": false, "paywall": "mixed", "feeds": [{"url": "https://feeds.expressen.se/sport/", "topic": "sport"}]},
+{"id": "expressen-noje", "name": "Expressen Nöje", "order": 10, "on": true, "login": false, "paywall": "mixed", "feeds": [{"url": "https://feeds.expressen.se/noje/", "topic": "kultur"}]},
+{"id": "bbc", "name": "BBC News", "order": 11, "on": true, "login": false, "paywall": "none", "feeds": [{"url": "https://feeds.bbci.co.uk/news/rss.xml", "topic": null}]},
+{"id": "bbc-sport", "name": "BBC Sport", "order": 12, "on": true, "login": false, "paywall": "none", "feeds": [{"url": "https://feeds.bbci.co.uk/sport/rss.xml", "topic": "sport"}]},
+{"id": "bbc-teknik", "name": "BBC Technology", "order": 13, "on": true, "login": false, "paywall": "none", "feeds": [{"url": "https://feeds.bbci.co.uk/news/technology/rss.xml", "topic": "teknik"}]},
+{"id": "guardian", "name": "The Guardian", "order": 14, "on": true, "login": false, "paywall": "none", "feeds": [{"url": "https://www.theguardian.com/world/rss", "topic": null}]},
+{"id": "athletic", "name": "The Athletic", "order": 15, "on": true, "login": false, "paywall": "all", "feeds": [{"url": "https://www.nytimes.com/athletic/rss/news/", "topic": "sport"}]},
+{"id": "tldr", "name": "TLDR AI", "order": 16, "on": true, "login": false, "paywall": "none", "feeds": [{"url": "https://tldr.tech/api/rss/ai", "topic": "ai"}]},
+{"id": "tldr-tech", "name": "TLDR Tech", "order": 17, "on": true, "login": false, "paywall": "none", "feeds": [{"url": "https://tldr.tech/api/rss/tech", "topic": "teknik"}]}
+]
