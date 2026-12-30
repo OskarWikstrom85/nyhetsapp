@@ -1,9 +1,0 @@
-{
-  // Den delade appen hos Cloudflare. Se README.md.
-  "name": "nyheter",
-  "main": "server.js",
-  "compatibility_date": "2026-12-01",
-  "build": { "command": "node build.mjs", "watch_dir": "app" },
-  "assets": { "directory": "./dist" },
-  "ratelimits": [{ "name": "TAK", "namespace_id": "1001", "simple": { "limit": 300, "period": 60 } }]
-}

@@ -5,7 +5,7 @@ Mina nyheter för fler än ägaren, utan konto. Appen ligger på en egen server 
 Du behöver ett gratis Cloudflare-konto.
 1. Öppna https://dash.cloudflare.com och gå till Workers & Pages.
 2. Tryck på Create application och välj GitHub. Välj repot `nyhetsapp`.
-3. Skriv `nyheter` som namn och `delad` som Root directory. Lämna Build command tomt och Deploy command som `npx wrangler deploy`.
+3. Skriv `nyhetsapp` som namn. Lämna Root directory och Build command tomma och Deploy command som `npx wrangler deploy`. Inställningarna ligger i `wrangler.jsonc` i repots rot.
 4. Tryck på Save and Deploy. Adressen slutar på `workers.dev`. Det är den du delar.
 
 Varje ändring på main publiceras sedan automatiskt.
@@ -21,4 +21,4 @@ Varje ändring på main publiceras sedan automatiskt.
 - `build.mjs`: gör appen av `index.html` i roten. Stoppar om ett ställe den ändrar har skrivits om.
 - `katalog.json` och `settings.json`: kanalerna och ämnena i startvalet.
 
-Prova lokalt: `npx wrangler dev` i den här mappen.
+Prova lokalt: `npx wrangler dev` i repots rot.
