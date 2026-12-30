@@ -1,68 +1,105 @@
 <!DOCTYPE html>
 <html lang="sv"><head><meta charset="utf-8">
 <title>Mina nyheter</title>
-<meta name="claude:search" content="Personlig nyhetsapp på svenska, en RSS-läsare för mobilen. Visar en kort topplista för dagen, ett flöde per ämne och kanal, en sida med ledare och krönikor, senaste YouTube-videorna från valda kanaler, sparade artiklar och en kanallista där man lägger till eller tar bort källor. En uppdateringsknapp hämtar nya artiklar direkt. Rosa sidhuvud som sportbilagan, vit yta och flikar längst ned.">
+<meta name="claude:search" content="Personlig nyhetsapp på svenska, en RSS-läsare för mobilen. Visar en kort topplista för dagen, ett flöde per ämne och kanal, en sida med ledare och krönikor, senaste YouTube-videorna från valda kanaler, sparade artiklar och en kanallista där man lägger till eller tar bort källor. En uppdateringsknapp hämtar nya artiklar direkt. Ser ut som en tidningssida: huvudnyhet överst, en spalt per ämne, flikar under tidningshuvudet.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="apple-mobile-web-app-title" content="Nyheter">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@700&family=Spectral:wght@400;500&family=Libre+Franklin:wght@500&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#1a1014);--ink:light-dark(#1d1015,#fbeef1);--dim:light-dark(#6d5a61,#bda5ad);--band:light-dark(#ffb8c6,#5a1f33);--line:light-dark(#efdfe3,#3a262d);--act:light-dark(#2430c4,#aab2ff);--on:light-dark(#fff,#14163d);--soft:light-dark(#fdeff2,#2a1a20)}
+/* Hallmark · shape: app screen · genre: editorial · theme: Newsprint (deal 1/3, seed personal-daily-news-reader-03a6·f44acc48·2026-12-30·r0) · redesign: full
+ * nav: a section row under the nameplate, as a paper lists its parts · signature: the front page, one lead story over ruled topic columns · states: loading, empty, error, full, saved, read
+ * axes: light/slab-serif/warm · posture: restrained · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H5 E4 S4 R5 V4 · weakest: S, a paper look suits any reader; the columns are the user's own topics, in their order */
+:root{color-scheme:light dark;
+--bg:light-dark(oklch(94% .011 92),oklch(19% .01 70));--soft:light-dark(oklch(90.5% .015 88),oklch(24% .012 70));
+--ink:light-dark(oklch(17% .012 60),oklch(92% .012 88));--ink2:light-dark(oklch(27% .012 58),oklch(84% .012 85));--dim:light-dark(oklch(46% .014 60),oklch(71% .014 80));
+--line:light-dark(oklch(68% .016 75),oklch(41% .014 70));--rule:light-dark(oklch(34% .012 60),oklch(68% .014 80));
+--act:light-dark(oklch(44% .13 32),oklch(75% .11 38));--on:light-dark(oklch(95% .012 90),oklch(19% .01 70));
+--head:"Zilla Slab",ui-serif,Georgia,serif;--text:"Spectral",ui-serif,Georgia,serif;--fig:"Libre Franklin",ui-sans-serif,sans-serif;
+--gut:16px;--s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:40px;--s7:64px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip;padding-bottom:88px}
-header{background:var(--band);padding:20px 16px 18px}
-.in,main{max-width:720px;margin:auto}
-main{padding:0 16px}
-h1{font-size:40px;line-height:1.05;font-weight:800;letter-spacing:-.02em;margin:0}
-header p{margin:6px 0 0;font-size:15px}
-.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
-#upd{flex:none;background:var(--act);color:var(--on);font-weight:700;border-radius:24px;padding:0 22px;min-height:48px}#upd:disabled{opacity:.6;cursor:default}
-#ust{font-weight:700}
-h2{font-size:22px;line-height:1.2;margin:32px 0 6px}
-h3{font-size:19px;line-height:1.25;font-weight:700;margin:0;overflow-wrap:anywhere}
-a{color:inherit;text-decoration:none}
-p{margin:0}.dim{color:var(--dim);font-size:14px}
-button,input,select{font:inherit;color:inherit}
-button{cursor:pointer;border:0;background:none;min-height:44px}
-:focus-visible{outline:3px solid var(--act);outline-offset:2px}
-.art{border-bottom:1px solid var(--line);padding:18px 0 8px}
-.art p.sum{margin-top:6px;color:var(--dim);font-size:15px}
-.art.read h3{color:var(--dim);font-weight:500}
-.meta{display:flex;flex-wrap:wrap;gap:0 10px;font-size:14px;margin-bottom:4px}
-.meta b{color:var(--act)}
-.acts{display:flex;gap:20px}
-.acts button{font-size:14px;color:var(--dim);padding:0}
-.acts button[aria-pressed=true]{color:var(--act);font-weight:700}
-#today .art:first-child h3{font-size:30px;line-height:1.1;font-weight:800}
-.end{padding:28px 0;text-align:center}
-.empty{padding:40px 0;color:var(--dim)}
-.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 0 4px}
-.chips button{flex:none;padding:0 16px;border-radius:22px;background:var(--soft)}
-.chips button[aria-pressed=true]{background:var(--act);color:var(--on);font-weight:700}
-.go{display:flex;flex-wrap:wrap;align-items:center;gap:0 18px;border-bottom:1px solid var(--line);padding:6px 0}.go a{color:var(--act);min-height:44px;display:flex;align-items:center;text-decoration:underline;text-underline-offset:3px}
-.row{display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding:12px 0}
-.row>div{flex:1}
-.sw{flex:none;width:52px;height:44px;min-height:44px;padding:0;position:relative}
-.sw::before{content:"";position:absolute;inset:7px 0;border-radius:15px;background:var(--dim);opacity:.45}
-.sw::after{content:"";position:absolute;left:3px;top:10px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}
-.sw[aria-checked=true]::before{background:var(--act);opacity:1}.sw[aria-checked=true]::after{left:25px}
-.lnk{color:var(--act);padding:0;font-size:14px;margin-right:18px}
-.big{background:var(--act);color:var(--on);font-weight:700;border-radius:12px;padding:0 20px;width:100%;min-height:50px;margin-top:14px}
-form{background:var(--soft);border-radius:16px;padding:16px;margin-top:12px}
-label{display:block;font-size:14px;margin-top:10px}label:first-child{margin-top:0}
-textarea{display:block;width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg);font:inherit;font-size:16px;color:inherit;margin-top:4px}input[type=file]{padding-top:10px!important}
-input:not([type=checkbox]),select{display:block;width:100%;min-height:46px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);font-size:16px;margin-top:4px}
-label.ck{display:flex;align-items:center;gap:10px;min-height:44px}label.ck input{width:22px;height:22px;accent-color:var(--act)}
-nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-nav div{max-width:720px;margin:auto;display:grid;grid-template-columns:repeat(6,1fr)}
-nav button{min-height:60px;font-size:13px;padding:0;color:var(--dim)}
-nav button[aria-current=page]{color:var(--act);font-weight:700;box-shadow:inset 0 3px var(--act)}
-#alt{position:fixed;left:16px;right:16px;bottom:78px;max-width:500px;margin:auto;background:var(--soft);border:1px solid var(--act);border-radius:16px;padding:16px;z-index:2}#alt a{display:flex;align-items:center;justify-content:center}#alt button{width:100%}
-#msg{position:fixed;left:16px;right:16px;bottom:78px;max-width:500px;margin:auto;background:var(--ink);color:var(--bg);border-radius:12px;padding:12px 16px}
+html,body{overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 var(--text);padding-bottom:var(--s6);-webkit-font-smoothing:antialiased}
+.in,main,nav div{max-width:75rem;margin-inline:auto;padding-inline:var(--gut)}
+h1,h2,h3{margin:0;font-family:var(--head);font-weight:700;font-synthesis:none;letter-spacing:-.01em;line-height:1.12;overflow-wrap:break-word}
+p{margin:0}a{color:inherit;text-decoration:none}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;min-height:44px;padding:0}
+:focus-visible{outline:2px solid var(--act);outline-offset:2px}
+::selection{background:color-mix(in oklab,var(--act) 25%,transparent)}
+header{padding-top:var(--s4)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:var(--s4);min-height:46px}
+h1{font-size:clamp(2.25rem,9vw,4.5rem);line-height:1;letter-spacing:-.02em;white-space:nowrap}
+#upd,.big{background:var(--ink);color:var(--bg);padding:0 var(--s4);font:700 1rem/1 var(--head);white-space:nowrap}
+#upd{flex:none}#upd:hover,.big:hover{background:var(--ink2)}#upd:active,.big:active{background:var(--dim)}#upd:disabled{opacity:.6;cursor:not-allowed}
+.date{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 var(--s4);margin-top:var(--s3);padding-block:var(--s1);border-top:1px solid var(--rule);border-bottom:4px double var(--rule);font-weight:500;font-size:.875rem;color:var(--dim)}
+#ust{padding-block:var(--s2);border-bottom:1px solid var(--line);font-weight:500}
+nav{position:sticky;top:0;z-index:2;background:var(--bg)}
+nav div{display:flex;justify-content:space-between;gap:var(--s2);overflow-x:auto;scrollbar-width:none}
+nav button{flex:none;min-height:50px;font:700 .9375rem/1 var(--head);color:var(--dim)}
+nav button:hover{color:var(--ink)}nav button:focus-visible{outline-offset:-2px}
+nav button[aria-current=page]{color:var(--ink);box-shadow:inset 0 -3px var(--ink)}
+main{border-top:0}
+section[id]{border-top:1px solid var(--line)}
+h2{font-size:1.25rem;color:var(--act)}
+.art{padding-top:var(--s4);border-bottom:1px solid var(--line);break-inside:avoid}
+.art h3{font-size:1.5rem;hyphens:auto;-webkit-hyphenate-limit-before:5;-webkit-hyphenate-limit-after:4;hyphenate-limit-chars:12 5 4}.art a{display:block}.art a:hover h3{text-decoration:underline;text-decoration-thickness:2px}
+.art.read h3{color:var(--dim)}
+.sum{margin-top:var(--s2);font-size:1.0625rem;line-height:1.5;color:var(--ink2);max-width:62ch;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:6;overflow:hidden}
+.meta{display:flex;flex-wrap:wrap;align-items:center;gap:0 var(--s3);font-weight:500;font-size:.875rem;color:var(--dim)}
+.meta time{font:500 .8125rem/1 var(--fig);font-variant-numeric:tabular-nums}
+.acts{display:flex;gap:var(--s4);margin-left:auto}
+.acts button,.lnk{font-weight:500;font-size:.875rem;color:var(--act);text-decoration:underline;text-underline-offset:.2em}
+.acts button:hover,.lnk:hover{text-decoration-thickness:2px}
+.acts button[aria-pressed=true]{color:var(--ink);text-decoration:none}
+.lead .art{border:0;padding-block:var(--s5) var(--s3)}
+.lead h3{font-size:clamp(2.1rem,7vw,3.9rem);line-height:1.03;letter-spacing:-.025em;text-wrap:balance;max-width:24ch;hyphens:manual}
+.lead .sum{font-size:1.1875rem;margin-top:var(--s3)}
+.secs{display:grid;gap:var(--s6)}
+.sec{border-top:4px double var(--rule);padding-top:var(--s3)}
+.sec .art{padding-top:var(--s3)}.sec .art:last-child{border:0}.sec .art+.art h3{font-size:1.25rem}
+.end{margin-top:var(--s5);padding-block:var(--s5);border-top:4px double var(--rule);text-align:center;font-size:1.0625rem}
+.empty{padding-block:var(--s7);font-size:1.1875rem;max-width:36ch}
+.dim{color:var(--dim)}
+.chips{display:flex;gap:var(--s4);overflow-x:auto;border-bottom:1px solid var(--line);scrollbar-width:none}
+.chips button{flex:none;min-height:46px;font-weight:500;color:var(--dim)}.chips button:focus-visible{outline-offset:-2px}
+.chips button[aria-pressed=true]{color:var(--ink);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.35em}
+#sugg button{color:var(--act);text-decoration:underline;text-underline-offset:.2em}
+.go,.row{display:flex;align-items:center;gap:0 var(--s4);border-bottom:1px solid var(--line)}
+.go{flex-wrap:wrap}.go a{color:var(--act);min-height:44px;display:flex;align-items:center;text-decoration:underline;text-underline-offset:.2em}
+.row{padding-block:var(--s2)}.row>div{flex:1}.row h3{font-size:1.25rem}.lnk{margin-right:var(--s4)}
+.sw{flex:none;width:56px;position:relative}
+.sw::before{content:"";position:absolute;inset:8px 0;border:1px solid var(--rule)}
+.sw::after{content:"";position:absolute;left:4px;top:12px;width:20px;height:20px;background:var(--dim)}
+.sw[aria-checked=true]::before{background:var(--ink)}.sw[aria-checked=true]::after{background:var(--bg);transform:translateX(28px)}
+.big{width:100%;min-height:48px;margin-top:var(--s4)}
+.set{display:grid;gap:0 var(--s6)}
+.set h2,#v-youtube h2{margin:var(--s6) 0 var(--s2)}.set>div>h2:first-child{margin-top:var(--s5)}
+form{background:var(--soft);border-block:1px solid var(--line);padding:var(--s4);margin-top:var(--s4)}
+label{display:block;font-weight:500;margin-top:var(--s3)}label:first-child{margin-top:0}
+textarea,input:not([type=checkbox]),select{display:block;width:100%;min-height:46px;border:1px solid var(--rule);border-radius:0;padding:0 var(--s3);background:var(--bg);font-size:1rem;margin-top:var(--s1)}
+textarea,input[type=file]{padding-block:var(--s2)!important}
+label.ck{display:flex;align-items:center;gap:var(--s3);min-height:44px}label.ck input{width:22px;height:22px;accent-color:var(--ink)}
+#alt,#msg{position:fixed;left:var(--gut);right:var(--gut);bottom:24px;max-width:34rem;margin:auto;padding:var(--s3) var(--s4);z-index:3}
+#opin h2{margin-top:var(--s5)}
+#alt{background:var(--soft);border:1px solid var(--rule)}#alt a{display:flex;align-items:center;justify-content:center}#alt button{width:100%}
+#msg{background:var(--ink);color:var(--bg);z-index:2}
+@media(min-width:44rem){
+:root{--gut:24px}
+nav div{justify-content:flex-start;gap:var(--s5)}nav button{font-size:1.125rem}
+.secs{grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:var(--s5) 0}
+.sec{padding-inline:var(--s4);border-left:1px solid var(--line)}.sec:nth-child(3n+1){padding-left:0;border-left:0}.sec:nth-child(3n),.sec:last-child{padding-right:0}
+#flow,#opin>div,#vids,#kept{columns:2;column-gap:var(--s6);column-rule:1px solid var(--line)}
+#flow .empty,#vids .empty,#kept .empty,#flow .big,#vids .big{column-span:all}
+.set{grid-template-columns:repeat(2,minmax(0,1fr))}#addy{max-width:44rem}
+}
+@media(min-width:64rem){:root{--gut:40px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
-<header><div class="in"><div class="top"><h1 id="ttl">Idag</h1><button id="upd">Uppdatera</button></div><p id="sub">Hämtar dina nyheter…</p><p id="ust" role="status" hidden></p></div></header>
+<header><div class="in"><div class="top"><h1>Mina nyheter</h1><button id="upd">Uppdatera</button></div><p class="date"><span id="sub">Hämtar dina nyheter…</span><span id="upt"></span></p><p id="ust" role="status" hidden></p></div></header>
+<nav aria-label="Vyer"><div id="tabs"></div></nav>
 <main>
 <section id="v-idag"><div id="today"></div></section>
 <section id="v-flode" hidden><div class="chips" id="f-topic" aria-label="Ämne"></div><div class="chips" id="f-chan" aria-label="Kanal"></div><div id="direct"></div><div id="flow"></div></section>
@@ -73,7 +110,7 @@ nav button[aria-current=page]{color:var(--act);font-weight:700;box-shadow:inset 
 <label>Eller välj filen subscriptions.csv från Google Takeout<input type="file" id="y-file" accept=".csv,text/csv,text/plain"></label>
 <button class="big">Lägg till kanaler</button></form></section>
 <section id="v-sparat" hidden><div id="kept"></div></section>
-<section id="v-val" hidden>
+<section id="v-val" hidden><div class="set"><div>
 <h2>Kanaler</h2><div id="chans"></div>
 <h2>Lägg till kanal</h2><p class="dim">Tryck på ett förslag, eller skriv en egen adress.</p>
 <div class="chips" id="sugg"></div>
@@ -82,6 +119,7 @@ nav button[aria-current=page]{color:var(--act);font-weight:700;box-shadow:inset 
 <label>Ämne<select id="c-topic"></select></label>
 <label class="ck"><input type="checkbox" id="c-login">Jag har inloggning</label>
 <button class="big">Lägg till kanal</button></form>
+</div><div>
 <h2>Ämnen</h2><div id="tops"></div>
 <form id="addt"><label>Nytt ämne<input id="t-name" required maxlength="30" autocomplete="off"></label>
 <label>Ord som hör till ämnet, med komma emellan<input id="t-words" autocomplete="off" placeholder="klimat, utsläpp, elpris"></label>
@@ -89,9 +127,8 @@ nav button[aria-current=page]{color:var(--act);font-weight:700;box-shadow:inset 
 <div id="ff-box" hidden><h2>Länkar</h2><div class="row"><div><h3>Öppna i Firefox</h3><p class="dim">Gäller bara den här enheten. Avstängt används din standardwebbläsare.</p></div><button class="sw" id="ff" role="switch" aria-checked="true" aria-label="Öppna i Firefox"></button></div></div>
 <h2>Ord jag vill slippa</h2><div id="mutes"></div>
 <form id="addm"><label>Dölj artiklar med ordet<input id="m-word" required maxlength="40" autocomplete="off"></label><button class="big">Dölj ordet</button></form>
-</section>
+</div></div></section>
 </main>
-<nav aria-label="Vyer"><div id="tabs"></div></nav>
 <div id="msg" role="status" hidden></div>
 <div id="alt" role="alert" hidden><p>Firefox gick inte att öppna härifrån. Länkar öppnas nu i din standardwebbläsare.</p><a id="alt-a" class="big" href="#" target="_blank" rel="noopener">Öppna artikeln</a><button id="alt-x">Stäng</button></div>
 <script>{
@@ -109,6 +146,11 @@ const say=t=>{const m=$('msg');m.textContent=t;m.hidden=false;clearTimeout(say.t
 const save=async(f,ok)=>{if(!db)return say('Appen har ingen kontakt med databasen just nu.');try{await f();if(ok)say(ok)}catch(e){console.error(e);say('Det gick inte att spara. Försök igen.')}};
 const https=u=>/^https:\/\//.test(u||'')?u:'#';
 const ago=t=>{const m=Math.max(0,(Date.now()-new Date(t))/6e4);return m<60?Math.max(1,Math.round(m))+' min':m<1440?Math.round(m/60)+' tim':new Date(t).toLocaleDateString('sv-SE',{day:'numeric',month:'short'})};
+const TODAY=t=>new Date(t).toDateString()===new Date().toDateString();
+const hm=t=>new Date(t).toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit'}).replace(':','.');
+const when=t=>TODAY(t)?hm(t):new Date(t).toLocaleDateString('sv-SE',{day:'numeric',month:'short'}).replace('.','');
+// Avstavningen följer språket: svenska sajter ligger på .se.
+const lang=a=>{try{const h=new URL(a.url).hostname;return/\.se$|youtube\.com$/.test(h)?'':' lang="en"'}catch{return''}};
 const rx=w=>{const list=String(w||'').split(',').map(s=>s.trim()).filter(Boolean).map(s=>{const q=s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');return s.length<4?q+'(?![\\p{L}\\p{N}])':q});return list.length?new RegExp('(?<![\\p{L}\\p{N}])(?:'+list.join('|')+')','iu'):null};
 const norm=s=>s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
 
@@ -133,7 +175,11 @@ function top10(all){
     const x=pool.splice(b,1)[0].a;out.push(x);nc[x.c.id]=(nc[x.c.id]||0)+1;nt[x.ts[0].id]=(nt[x.ts[0].id]||0)+1}
   return out}
 
-const card=a=>{const key=a.c?.login&&a.locked===true,s=!!kept[a.id];return`<article class="art${seen[a.id]?' read':''}"><div class="meta"><b>${esc(a.c?.name||a.source)}</b><span class="dim">${esc(ago(a.at))}</span>${a.op?`<span class="dim">${/\/ledare\//.test(a.url)?'Ledarsidan':'Krönika'}</span>`:''}${a.ts?.[0]?`<span class="dim">${esc(a.ts[0].name)}</span>`:''}${key?'<span class="dim">Kräver inloggning</span>':''}</div><a href="${esc(https(a.url))}" target="_blank" rel="noopener" data-read="${esc(a.id)}"><h3>${esc(a.title)}</h3>${a.summary?`<p class="sum">${esc(a.summary)}</p>`:''}</a><div class="acts"><button data-keep="${esc(a.id)}" aria-pressed="${s}">${s?'Sparad':'Spara'}</button>${a.c&&!a.c.login?`<button data-lock="${esc(a.id)}">Artikeln är låst</button>`:''}</div></article>`};
+const card=(a,sum=true)=>{const key=a.c?.login&&a.locked===true,s=!!kept[a.id];return`<article class="art${seen[a.id]?' read':''}"><a href="${esc(https(a.url))}" target="_blank" rel="noopener" data-read="${esc(a.id)}"${lang(a)}><h3>${esc(a.title)}</h3>${sum&&a.summary?`<p class="sum">${esc(a.summary)}</p>`:''}</a><div class="meta"><span>${esc(a.c?.name||a.source)}</span><time datetime="${esc(a.at)}">${esc(when(a.at))}</time>${a.op?`<span>${/\/ledare\//.test(a.url)?'Ledarsidan':'Krönika'}</span>`:''}${view!=='idag'&&a.ts?.[0]?`<span>${esc(a.ts[0].name)}</span>`:''}${key?'<span>Kräver inloggning</span>':''}<div class="acts">${a.c&&!a.c.login?`<button data-lock="${esc(a.id)}">Artikeln är låst</button>`:''}<button data-keep="${esc(a.id)}" aria-pressed="${s}">${s?'Sparad':'Spara'}</button></div></div></article>`};
+// Idag: huvudnyheten först, resten i en spalt per ämne.
+function front(t){const[lead,...rest]=t,on=cfg.topics.filter(x=>x.on),first=a=>on.find(x=>a.ts.some(y=>y.id===x.id))?.id;
+  const g=on.map(x=>[x.name,rest.filter(a=>first(a)===x.id)]).filter(x=>x[1].length);
+  return`<div class="lead">${card(lead)}</div><div class="secs" style="--n:${Math.min(3,g.length)||1}">${g.map(([n,l])=>`<div class="sec"><h2>${esc(n)}</h2>${l.map((a,i)=>card(a,!i)).join('')}</div>`).join('')}</div>`}
 const chip=(v,n,cur,k)=>`<button data-${k}="${esc(v)}" aria-pressed="${v===cur}">${esc(n)}</button>`;
 let list=[];
 function status(c){const f=feeds[c.id];if(!f)return'Hämtas vid nästa uppdatering';const e=f.errors||[];
@@ -144,27 +190,27 @@ const sw=(k,id,on,l)=>`<button class="sw" role="switch" aria-checked="${!!on}" a
 
 function draw(){
   list=articles();
-  $('ttl').textContent=view==='kronikor'?'Krönikor och ledare':VIEWS.find(v=>v[0]===view)[1];
   $('tabs').innerHTML=VIEWS.map(([v,n])=>`<button data-view="${v}"${v===view?' aria-current="page"':''}>${n}</button>`).join('');
   $('upd').hidden=view==='sparat';
   for(const[v]of VIEWS)$('v-'+v).hidden=v!==view;
   const last=chans.map(c=>feeds[c.id]?.okAt).filter(Boolean).sort().pop(),loaded=ready.channels&&ready.feeds;
   const day=new Date().toLocaleDateString('sv-SE',{weekday:'long',day:'numeric',month:'long'});
-  $('sub').textContent=!loaded?(draw.off||'Hämtar dina nyheter…'):view==='val'?'Kanaler, ämnen och ord du vill slippa':view==='sparat'?'Artiklar du vill läsa senare':day[0].toUpperCase()+day.slice(1)+(last?', uppdaterad kl. '+new Date(last).toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit'}):'');
+  $('sub').textContent=!loaded?(draw.off||'Hämtar dina nyheter…'):view==='val'?'Kanaler, ämnen och ord du vill slippa':view==='sparat'?'Artiklar du vill läsa senare':day[0].toUpperCase()+day.slice(1);
+  $('upt').textContent=loaded&&last&&view!=='val'&&view!=='sparat'?'Uppdaterad '+(TODAY(last)?'':when(last)+' ')+hm(last):'';
   const none=t=>`<p class="empty">${t}</p>`;
-  if(view==='idag'){const t=top10(list);$('today').innerHTML=t.length?t.map(card).join('')+'<p class="end">Det var allt för idag. Mer finns i Flöde.</p>':loaded?none('Inga nyheter i dina ämnen just nu. Titta i Flöde eller ändra under Mina val.'):''}
+  if(view==='idag'){const t=top10(list);$('today').innerHTML=t.length?front(t)+'<p class="end">Det var allt för idag. Mer finns i Flöde.</p>':loaded?none('Inga nyheter i dina ämnen just nu. Titta i Flöde eller ändra under Mina val.'):''}
   if(view==='flode'){
     $('f-topic').innerHTML=chip('','Alla ämnen',topic,'topic')+cfg.topics.filter(t=>t.on).map(t=>chip(t.id,t.name,topic,'topic')).join('');
     $('f-chan').innerHTML=chip('','Alla kanaler',chan,'chan')+chans.filter(c=>c.on).map(c=>chip(c.id,c.name,chan,'chan')).join('');
     const f=list.filter(a=>(!topic||a.ts.some(t=>t.id===topic))&&(!chan||a.c.id===chan));
     $('direct').innerHTML=direct();
-    $('flow').innerHTML=(f.slice(0,shown).map(card).join('')||(loaded?none($('direct').innerHTML&&chan?'Artiklarna går inte att visa här än. Öppna kanalen direkt med länkarna ovan.':'Inget här just nu.'):''))+(f.length>shown?'<button class="big" data-more>Visa fler</button>':'')}
+    $('flow').innerHTML=(f.slice(0,shown).map(a=>card(a)).join('')||(loaded?none($('direct').innerHTML&&chan?'Artiklarna går inte att visa här än. Öppna kanalen direkt med länkarna ovan.':'Inget här just nu.'):''))+(f.length>shown?'<button class="big" data-more>Visa fler</button>':'')}
   if(view==='youtube')drawYt();
   if(view==='kronikor'){
     const all=list.filter(a=>a.op),have=chans.filter(c=>all.some(a=>a.c.id===c.id)),cur=have.some(c=>c.id===chan)?chan:'';
     $('o-chan').innerHTML=chip('','Alla kanaler',cur,'chan')+have.map(c=>chip(c.id,c.name,cur,'chan')).join('');
     const on=new Set(cfg.topics.filter(t=>t.on).map(t=>t.id)),f=all.filter(a=>!cur||a.c.id===cur),mine=f.filter(a=>a.ts.some(t=>on.has(t.id))),rest=f.filter(a=>!mine.includes(a));
-    const g=(h,l)=>l.length?`<h2>${h}</h2>`+l.map(card).join(''):'';
+    const g=(h,l)=>l.length?`<h2>${h}</h2><div>${l.map(a=>card(a)).join('')}</div>`:'';
     $('opin').innerHTML=g('I dina ämnen',mine)+g('Övriga',rest)||(loaded?none('Inga ledare eller krönikor från dina kanaler just nu.'):'')}
   if(view==='sparat'){const k=Object.values(kept).sort((a,b)=>b.savedAt<a.savedAt?-1:1);$('kept').innerHTML=k.map(a=>card({...a,c:chans.find(c=>c.id===a.channel)})).join('')||none('Tryck på Spara under en artikel så hamnar den här.')}
   if(view==='val'){
@@ -188,7 +234,7 @@ function parseYt(text){const out=[],bad=[];for(let r of text.split(/\r?\n/)){r=r
 function drawYt(){
   const l=yt?.list||[],f=feeds.youtube,v=videos().filter(x=>!ytAll||!x.short),e=f?.errors||[];
   $('y-kind').innerHTML=l.length?`<button data-short="0" aria-pressed="${!ytAll}">Alla videor</button><button data-short="1" aria-pressed="${ytAll}">Utan Shorts</button>`:'';
-  $('vids').innerHTML=v.slice(0,shown).map(card).join('')+(v.length>shown?'<button class="big" data-more>Visa fler</button>':'')||`<p class="empty">${!l.length?'Lägg till dina prenumerationer här nedanför, så visas de senaste videorna här.':e.some(x=>x.kind==='blocked')?'YouTube är inte tillåtet i projektet än, så videorna kan inte hämtas.':f?'Inga videor den senaste månaden.':'Videorna hämtas vid nästa uppdatering. Tryck på Uppdatera för att hämta dem nu.'}</p>`;
+  $('vids').innerHTML=v.slice(0,shown).map(a=>card(a)).join('')+(v.length>shown?'<button class="big" data-more>Visa fler</button>':'')||`<p class="empty">${!l.length?'Lägg till dina prenumerationer här nedanför, så visas de senaste videorna här.':e.some(x=>x.kind==='blocked')?'YouTube är inte tillåtet i projektet än, så videorna kan inte hämtas.':f?'Inga videor den senaste månaden.':'Videorna hämtas vid nästa uppdatering. Tryck på Uppdatera för att hämta dem nu.'}</p>`;
   $('y-list').innerHTML=[...l].map(c=>({...c,n:c.name||f?.known?.[c.id]?.name||c.id})).sort((a,b)=>a.n.localeCompare(b.n,'sv')).map(c=>`<div class="row"><div><b>${esc(c.n)}</b>${e.some(x=>x.key===c.id)?'<p class="dim">Hittade inte kanalen</p>':''}</div><button class="lnk" data-ydel="${esc(c.id)}">${ytDel===c.id?'Tryck igen':'Ta bort'}</button></div>`).join('')||'<p class="dim">Inga kanaler än.</p>'}
 const setCfg=(n,ok)=>{if(!cfgSeen)return say('Vänta tills dina val har hämtats.');save(()=>db.doc('settings/main').set(n),ok)};
 const newId=n=>norm(n).normalize('NFD').replace(/[^a-z0-9]+/g,'-').slice(0,24)+'-'+Math.random().toString(36).slice(2,6);

@@ -12,9 +12,9 @@ swap(re.escape('content="width=device-width,initial-scale=1"'), 'content="width=
 swap("</head>", """<link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#ffb8c6" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#5a1f33" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#eeebe3" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#17130e" media="(prefers-color-scheme: dark)">
 <meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
-<style>header{padding-top:calc(20px + env(safe-area-inset-top))}body{padding-bottom:calc(88px + env(safe-area-inset-bottom))}#msg,#alt{bottom:calc(78px + env(safe-area-inset-bottom))}</style>
+<style>header{padding-top:calc(16px + env(safe-area-inset-top))}nav{top:env(safe-area-inset-top)}body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top);background:var(--bg);z-index:3}body{padding-bottom:calc(40px + env(safe-area-inset-bottom))}#msg,#alt{bottom:calc(24px + env(safe-area-inset-bottom))}</style>
 <script src="bridge.js"></script></head>""")
 # Uppdatera läser in den senaste hämtningen. Själva hämtningen sköts av GitHub Actions.
 swap(r"const TASK='[^']*';\n", "")
