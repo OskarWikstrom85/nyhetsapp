@@ -66,7 +66,7 @@ h2{font-size:1.25rem;color:var(--act)}
 .chips{display:flex;gap:var(--s4);overflow-x:auto;border-bottom:1px solid var(--line);scrollbar-width:none}
 .chips button{flex:none;min-height:46px;font-weight:500;color:var(--dim)}.chips button:focus-visible{outline-offset:-2px}
 .chips button[aria-pressed=true]{color:var(--ink);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.35em}
-#sugg button{color:var(--act);text-decoration:underline;text-underline-offset:.2em}
+#sugg button,#y-kind [data-view]{color:var(--act);text-decoration:underline;text-underline-offset:.2em}
 .go,.row{display:flex;align-items:center;gap:0 var(--s4);border-bottom:1px solid var(--line)}
 .go{flex-wrap:wrap}.go a{color:var(--act);min-height:44px;display:flex;align-items:center;text-decoration:underline;text-underline-offset:.2em}
 .row{padding-block:var(--s2)}.row>div{flex:1}.row h3{font-size:1.25rem}.lnk{margin-right:var(--s4)}
@@ -74,9 +74,10 @@ h2{font-size:1.25rem;color:var(--act)}
 .sw::before{content:"";position:absolute;inset:8px 0;border:1px solid var(--rule)}
 .sw::after{content:"";position:absolute;left:4px;top:12px;width:20px;height:20px;background:var(--dim)}
 .sw[aria-checked=true]::before{background:var(--ink)}.sw[aria-checked=true]::after{background:var(--bg);transform:translateX(28px)}
+summary{min-height:48px;display:list-item;padding-block:var(--s3);font-weight:500;cursor:pointer}#y-box{scroll-margin-top:calc(60px + env(safe-area-inset-top))}#y-box:focus{outline:0}
 .big{width:100%;min-height:48px;margin-top:var(--s4)}
 .set{display:grid;gap:0 var(--s6)}
-.set h2,#v-youtube h2{margin:var(--s6) 0 var(--s2)}.set>div>h2:first-child{margin-top:var(--s5)}
+.set h2{margin:var(--s6) 0 var(--s2)}.set>div>h2:first-child{margin-top:var(--s5)}
 form{background:var(--soft);border-block:1px solid var(--line);padding:var(--s4);margin-top:var(--s4)}
 label{display:block;font-weight:500;margin-top:var(--s3)}label:first-child{margin-top:0}
 textarea,input:not([type=checkbox]),select{display:block;width:100%;min-height:46px;border:1px solid var(--rule);border-radius:0;padding:0 var(--s3);background:var(--bg);font-size:1rem;margin-top:var(--s1)}
@@ -93,7 +94,7 @@ nav div{justify-content:flex-start;gap:var(--s5)}nav button{font-size:1.125rem}
 .sec{padding-inline:var(--s4);border-left:1px solid var(--line)}.sec:nth-child(3n+1){padding-left:0;border-left:0}.sec:nth-child(3n),.sec:last-child{padding-right:0}
 #flow,#opin>div,#vids,#kept{columns:2;column-gap:var(--s6);column-rule:1px solid var(--line)}
 #flow .empty,#vids .empty,#kept .empty,#flow .big,#vids .big{column-span:all}
-.set{grid-template-columns:repeat(2,minmax(0,1fr))}#addy{max-width:44rem}
+.set{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(min-width:64rem){:root{--gut:40px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -104,11 +105,7 @@ nav div{justify-content:flex-start;gap:var(--s5)}nav button{font-size:1.125rem}
 <section id="v-idag"><div id="today"></div></section>
 <section id="v-flode" hidden><div class="chips" id="f-topic" aria-label="Ämne"></div><div class="chips" id="f-chan" aria-label="Kanal"></div><div id="direct"></div><div id="flow"></div></section>
 <section id="v-kronikor" hidden><div class="chips" id="o-chan" aria-label="Kanal"></div><div id="opin"></div></section>
-<section id="v-youtube" hidden><div class="chips" id="y-kind" aria-label="Typ"></div><div id="vids"></div>
-<h2>Mina YouTube-kanaler</h2><div id="y-list"></div>
-<form id="addy"><label>Lägg till kanaler, en per rad<textarea id="y-text" rows="4" autocapitalize="off" autocomplete="off" placeholder="@kanalnamn eller länk till kanalen"></textarea></label>
-<label>Eller välj filen subscriptions.csv från Google Takeout<input type="file" id="y-file" accept=".csv,text/csv,text/plain"></label>
-<button class="big">Lägg till kanaler</button></form></section>
+<section id="v-youtube" hidden><div class="chips" id="y-kind" aria-label="Typ"></div><div id="vids"></div></section>
 <section id="v-sparat" hidden><div id="kept"></div></section>
 <section id="v-val" hidden><div class="set"><div>
 <h2>Kanaler</h2><div id="chans"></div>
@@ -119,6 +116,11 @@ nav div{justify-content:flex-start;gap:var(--s5)}nav button{font-size:1.125rem}
 <label>Ämne<select id="c-topic"></select></label>
 <label class="ck"><input type="checkbox" id="c-login">Jag har inloggning</label>
 <button class="big">Lägg till kanal</button></form>
+<h2 id="y-box" tabindex="-1">YouTube-kanaler</h2><p class="dim">De senaste videorna visas i fliken YouTube.</p>
+<form id="addy"><label>Lägg till kanaler, en per rad<textarea id="y-text" rows="4" autocapitalize="off" autocomplete="off" placeholder="@kanalnamn eller länk till kanalen"></textarea></label>
+<label>Eller välj filen subscriptions.csv från Google Takeout<input type="file" id="y-file" accept=".csv,text/csv,text/plain"></label>
+<button class="big">Lägg till kanaler</button></form>
+<details id="y-det"><summary id="y-sum"></summary><div id="y-list"></div></details>
 </div><div>
 <h2>Ämnen</h2><div id="tops"></div>
 <form id="addt"><label>Nytt ämne<input id="t-name" required maxlength="30" autocomplete="off"></label>
@@ -214,6 +216,7 @@ function draw(){
     $('opin').innerHTML=g('I dina ämnen',mine)+g('Övriga',rest)||(loaded?none('Inga ledare eller krönikor från dina kanaler just nu.'):'')}
   if(view==='sparat'){const k=Object.values(kept).sort((a,b)=>b.savedAt<a.savedAt?-1:1);$('kept').innerHTML=k.map(a=>card({...a,c:chans.find(c=>c.id===a.channel)})).join('')||none('Tryck på Spara under en artikel så hamnar den här.')}
   if(view==='val'){
+    drawYl();
     $('chans').innerHTML=chans.map(c=>`<div class="row"><div><h3>${esc(c.name)}</h3><p class="dim">${esc(status(c))}</p><button class="lnk" data-login="${esc(c.id)}">${c.login?'Inloggning: ja':'Inloggning: nej'}</button><button class="lnk" data-del="${esc(c.id)}">${draw.del===c.id?'Tryck igen för att ta bort':'Ta bort'}</button></div>${sw('on',c.id,c.on,'Visa '+c.name)}</div>`).join('')||none('Inga kanaler än.');
     $('sugg').innerHTML=SUGG.filter(s=>!chans.some(c=>c.feeds?.some(f=>f.url===s[1]))).map(s=>`<button data-sugg="${esc(s[0])}">${esc(s[0])}</button>`).join('');
     $('tops').innerHTML=cfg.topics.map(t=>`<div class="row"><div><h3>${esc(t.name)}</h3><p class="dim">${esc(t.words)}</p><button class="lnk" data-tdel="${esc(t.id)}">Ta bort</button></div>${sw('ton',t.id,t.on,'Visa '+t.name)}</div>`).join('');
@@ -233,9 +236,13 @@ function parseYt(text){const out=[],bad=[];for(let r of text.split(/\r?\n/)){r=r
   if(!/^(channel|kanal)/i.test(r))bad.push(r)}return{out,bad}}
 function drawYt(){
   const l=yt?.list||[],f=feeds.youtube,v=videos().filter(x=>!ytAll||!x.short),e=f?.errors||[];
-  $('y-kind').innerHTML=l.length?`<button data-short="0" aria-pressed="${!ytAll}">Alla videor</button><button data-short="1" aria-pressed="${ytAll}">Utan Shorts</button>`:'';
-  $('vids').innerHTML=v.slice(0,shown).map(a=>card(a)).join('')+(v.length>shown?'<button class="big" data-more>Visa fler</button>':'')||`<p class="empty">${!l.length?'Lägg till dina prenumerationer här nedanför, så visas de senaste videorna här.':e.some(x=>x.kind==='blocked')?'YouTube är inte tillåtet i projektet än, så videorna kan inte hämtas.':f?'Inga videor den senaste månaden.':'Videorna hämtas vid nästa uppdatering. Tryck på Uppdatera för att hämta dem nu.'}</p>`;
-  $('y-list').innerHTML=[...l].map(c=>({...c,n:c.name||f?.known?.[c.id]?.name||c.id})).sort((a,b)=>a.n.localeCompare(b.n,'sv')).map(c=>`<div class="row"><div><b>${esc(c.n)}</b>${e.some(x=>x.key===c.id)?'<p class="dim">Hittade inte kanalen</p>':''}</div><button class="lnk" data-ydel="${esc(c.id)}">${ytDel===c.id?'Tryck igen':'Ta bort'}</button></div>`).join('')||'<p class="dim">Inga kanaler än.</p>'}
+  $('y-kind').innerHTML=l.length?`<button data-short="0" aria-pressed="${!ytAll}">Alla videor</button><button data-short="1" aria-pressed="${ytAll}">Utan Shorts</button><button data-view="val" data-to="y-box">Ändra kanaler</button>`:'';
+  $('vids').innerHTML=v.slice(0,shown).map(a=>card(a)).join('')+(v.length>shown?'<button class="big" data-more>Visa fler</button>':'')||`<p class="empty">${!l.length?'Lägg till dina prenumerationer under Mina val, så visas de senaste videorna här.<button class="big" data-view="val" data-to="y-box">Lägg till kanaler</button>':e.some(x=>x.kind==='blocked')?'YouTube är inte tillåtet i projektet än, så videorna kan inte hämtas.':f?'Inga videor den senaste månaden.':'Videorna hämtas vid nästa uppdatering. Tryck på Uppdatera för att hämta dem nu.'}</p>`;
+}
+function drawYl(){
+  const l=yt?.list||[],f=feeds.youtube,e=f?.errors||[];
+  $('y-sum').textContent=l.length===1?'Din kanal (1)':`Dina kanaler (${l.length})`;$('y-det').hidden=!l.length;
+  $('y-list').innerHTML=[...l].map(c=>({...c,n:c.name||f?.known?.[c.id]?.name||c.id})).sort((a,b)=>a.n.localeCompare(b.n,'sv')).map(c=>`<div class="row"><div><b>${esc(c.n)}</b>${e.some(x=>x.key===c.id)?'<p class="dim">Hittade inte kanalen</p>':''}</div><button class="lnk" data-ydel="${esc(c.id)}">${ytDel===c.id?'Tryck igen':'Ta bort'}</button></div>`).join('')}
 const setCfg=(n,ok)=>{if(!cfgSeen)return say('Vänta tills dina val har hämtats.');save(()=>db.doc('settings/main').set(n),ok)};
 const newId=n=>norm(n).normalize('NFD').replace(/[^a-z0-9]+/g,'-').slice(0,24)+'-'+Math.random().toString(36).slice(2,6);
 // Firefox på iPhone och iPad har en egen länktyp. Händer inget efter trycket visas den vanliga länken och valet slås av.
@@ -256,7 +263,7 @@ document.addEventListener('click',e=>{
   if(el.id==='alt-a'||el.id==='alt-x'){setTimeout(()=>$('alt').hidden=true);return}
   if(el.tagName==='A')viaFirefox(el);
   if(d.read){seen[d.read]=Date.now();const k=Object.entries(seen).sort((a,b)=>b[1]-a[1]).slice(0,500);try{localStorage.setItem('last',JSON.stringify(Object.fromEntries(k)))}catch{}el.closest('.art').classList.add('read');return}
-  if(d.view){view=d.view;shown=40;draw();scrollTo(0,0);return}
+  if(d.view){view=d.view;shown=40;draw();scrollTo(0,0);if(d.to){$(d.to).scrollIntoView();$(d.to).focus({preventScroll:true})}return}
   if('topic'in d){topic=d.topic;shown=40;return draw()}
   if('chan'in d){chan=d.chan;shown=40;return draw()}
   if('more'in d){shown+=40;return draw()}
