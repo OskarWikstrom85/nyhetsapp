@@ -1,3 +1,6 @@
 __pycache__/
 *.pyc
 site/
+delad/dist/
+delad/.wrangler/
+node_modules/
