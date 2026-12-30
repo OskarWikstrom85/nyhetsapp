@@ -36,7 +36,7 @@
     document.getElementById('gh-send')?.remove();
     const box = document.createElement('div');
     box.id = 'gh-send'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Ett steg kvar');
-    box.style.cssText = 'position:fixed;left:16px;right:16px;bottom:calc(78px + env(safe-area-inset-bottom));max-width:500px;margin:auto;background:var(--soft);border:1px solid var(--act);border-radius:16px;padding:16px;z-index:3';
+    box.style.cssText = 'position:fixed;left:16px;right:16px;bottom:calc(24px + env(safe-area-inset-bottom));max-width:34rem;margin:auto;background:var(--soft);border:1px solid var(--rule);padding:16px;z-index:3';
     box.innerHTML = '<h3>Ett steg kvar</h3><p style="margin-top:6px">Tryck på knappen och sedan på Create på GitHub. Nyheterna kommer efter några minuter. Listan på GitHub är synlig för alla.</p><a class="big" style="display:flex;align-items:center;justify-content:center" target="_blank" rel="noopener">Skicka till GitHub</a><button style="width:100%">Stäng</button>';
     box.querySelector('a').href = href;
     // Hindrar appens Firefox-omväg, eftersom GitHub kräver inloggning.
